@@ -19,14 +19,6 @@ In my defense this was a learning project for me, my first project in Verilog an
 | Clock    | System clock | `clk`             | clock input       |
 | Reset    | Chip reset   | `rst_n`           | input, active low |
 
-## How to test
-
-Wire the COM pins to the voltage dividers as shown below. Wire the COM and SEG pins to your LCD glass. Set the clock to 32768 Hz, pulse the Reset pin, drive CS_N low, and then write six bytes of `0xFF` to the LCD driver via its SPI pins. When you release CS_N, you should expect to see all segments energized. Then drive CS_N low, write six bytes of `0x00` and release it. All segments should go blank.
-
-The segment mapping: `COMn`, `SEGm` is represented by bit `n * 12 + m`, sent most significant bit first. The first bit you send will be `(3, 11)` and the last bit `(0, 0)`. The driver expects all 48 bits; there is no partial update. To avoid corrupting the framebuffer, any transaction with more or fewer than 48 bits will not trigger an update.
-
-Note that sustained DC bias damages LCD glass over time. While the driver is running, it's ensuring that there is no DC bias reaching the segments, but when held in reset or when the clock is stopped, a DC bias may exist. Don't hold the chip in this state for a long time, or you risk damaging your LCD.
-
 ## External hardware
 
 This project requires a raw LCD glass with four common pins and up to 12 segment pins. You can source appropriate displays from Aliexpress. It also requires eight external resistors arranged as voltage dividers on the four COM lines. I haven't tested values yet but I sense that 100 kΩ is a reasonable starting point. 
@@ -34,28 +26,37 @@ This project requires a raw LCD glass with four common pins and up to 12 segment
 All eight resistors must have the same value.
 
 ```
-                                        VDD
-                                         │
-                             ┌───────┬───┴───┬───────┐
-                            ┌┴┐     ┌┴┐     ┌┴┐     ┌┴┐
-                            │R│     │R│     │R│     │R│
-                            └┬┘     └┬┘     └┬┘     └┬┘
- ┌──────────────────┐        │       │       │       │        ┌─────────────┐
- │      uio[0] COM0 ├────────●───────┼───────┼───────┼────────┤ COM0        │
- │      uio[1] COM1 ├────────┼───────●───────┼───────┼────────┤ COM1        │
- │      uio[2] COM2 ├────────┼───────┼───────●───────┼────────┤ COM2        │
- │      uio[3] COM3 ├────────┼───────┼───────┼───────●────────┤ COM3        │
- │                  │        │       │       │       │        │             │
- │                  │       ┌┴┐     ┌┴┐     ┌┴┐     ┌┴┐       │             │
- │  TT LCD driver   │       │R│     │R│     │R│     │R│       │  LCD glass  │
- │                  │       └┬┘     └┬┘     └┬┘     └┬┘       │             │
- │                  │        └───────┴───┬───┴───────┘        │             │
- │                  │                    │                    │             │
- │                  │                   GND                   │             │
- │                  │                                         │             │
- │  uo[7:0] SEG0–7  ╞════════════════ 8 lines ════════════════╡ SEG0–SEG7   │
- │ uio[7:4] SEG8–11 ╞════════════════ 4 lines ════════════════╡ SEG8–SEG11  │
- └──────────────────┘                                         └─────────────┘
+                               VDD
+                                │
+                       ┌─────┬──┴──┬─────┐
+                      ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐
+                      │R│   │R│   │R│   │R│
+                      └┬┘   └┬┘   └┬┘   └┬┘
+ ┌──────────────────┐  │     │     │     │  ┌────────────┐
+ │      uio[0] COM0 ├──●─────┼─────┼─────┼──┤ COM0       │
+ │      uio[1] COM1 ├──┼─────●─────┼─────┼──┤ COM1       │
+ │      uio[2] COM2 ├──┼─────┼─────●─────┼──┤ COM2       │
+ │      uio[3] COM3 ├──┼─────┼─────┼─────●──┤ COM3       │
+ │                  │  │     │     │     │  │            │
+ │                  │ ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐ │            │
+ │  TT LCD driver   │ │R│   │R│   │R│   │R│ │  LCD glass │
+ │                  │ └┬┘   └┬┘   └┬┘   └┬┘ │            │
+ │                  │  └─────┴──┬──┴─────┘  │            │
+ │                  │           │           │            │
+ │                  │          GND          │            │
+ │                  │                       │            │
+ │  uo[7:0] SEG0–7  ╞═══════ 8 lines ═══════╡ SEG0–SEG7  │
+ │ uio[7:4] SEG8–11 ╞═══════ 4 lines ═══════╡ SEG8–SEG11 │
+ └──────────────────┘                       └────────────┘
 
  ● = connected     ┼ = crossing, not connected
  ```
+
+ ## How to test
+
+Wire the COM pins to the voltage dividers as shown below. Wire the COM and SEG pins to your LCD glass. Set the clock to 32768 Hz, pulse the Reset pin, drive CS_N low, and then write six bytes of `0xFF` to the LCD driver via its SPI pins. When you release CS_N, you should expect to see all segments energized. Then drive CS_N low, write six bytes of `0x00` and release it. All segments should go blank.
+
+The segment mapping: `COMn`, `SEGm` is represented by bit `n * 12 + m`, sent most significant bit first. The first bit you send will be `(3, 11)` and the last bit `(0, 0)`. The driver expects all 48 bits; there is no partial update. To avoid corrupting the framebuffer, any transaction with more or fewer than 48 bits will not trigger an update.
+
+Note that sustained DC bias damages LCD glass over time. While the driver is running, it's ensuring that there is no DC bias reaching the segments, but when held in reset or when the clock is stopped, a DC bias may exist. Don't hold the chip in this state for a long time, or you risk damaging your LCD.
+
