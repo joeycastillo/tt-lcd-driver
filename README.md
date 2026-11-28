@@ -2,7 +2,9 @@
 
 # 4×12 segment LCD driver for Tiny Tapeout
 
-This is a 48 segment LCD driver designed to fit on a Tiny Tapeout tile. 4 COM lines, 12 SEG lines, operating at 1/4 duty and 1/2 bias. The driver is loaded with a 48-bit frame over write-only SPI. An external resistor network is required to allow idle COMs to float to VDD/2.
+This project implements a segment LCD driver using four of Tiny Tapeout's IO pins as common pin drivers, and the remaining output-capable pins as segment drivers. It implements a simple SPI-style interface for writing to its 48-bit framebuffer; once the framebuffer data has been sent, the chip continues to drive the display glass indefinitely.
+
+An external resistor network is required to generate the bias voltages needed to drive raw LCD glass. See [/docs/info.md](/docs/info.md) for details.
 
 Top module: `tt_um_joeycastillo_lcd`.
 
@@ -10,9 +12,9 @@ Target: Tiny Tapeout SKY 26e.
 
 ## AI Usage Statement
 
-This repo was set up based on a lesson plan generated using Claude Fable. The lesson plan is designed to teach me (Joey) Verilog through the lens of the Tiny Tapeout project that I've wanted to do for a couple of years now. I intend to write all the Verilog myself, with Claude as a tutor.
+This repo was set up based on a lesson plan generated using Claude Fable. The lesson plan was designed to teach me (Joey) Verilog through the lens of the Tiny Tapeout project that I've wanted to do for a couple of years now. I wrote all the Verilog myself, by hand on a Saturday, using Claude as a tutor. It generated none of the code in `/src`. 
 
-Claude has also prepared tests in its plan; those live in the `tests/` folder, and are fully AI generated.
+Claude also prepared tests and helper scripts in its lesson plan; those live in the `tests/` and `scripts/` folders, and are fully AI generated.
 
 The README up to this point has been human authored. The remainder of this file contains the lesson plan and instructions for setup, build and testing, and is fully AI generated.
 
