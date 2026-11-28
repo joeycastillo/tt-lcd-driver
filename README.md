@@ -103,14 +103,17 @@ surfer test/unit/sim_build/<module>/<module>.fst
 
 ### See the gates
 
-Synthesizes one module with Yosys, prints the cell count and writes an RTL diagram to `build/<module>_rtl.svg`.
+Synthesizes one module with Yosys, prints the cell count and writes an RTL diagram to `build/<module>_rtl.svg`. The RTL diagram shows word-level blocks (`$add`, `$eq`, `$mux`, flops); the cell count is after those are broken down into single gates.
 
 ```sh
 scripts/gates.sh <module> src/<file>.v [more files…]
 PRE="chparam -set DIV 5 prescaler" scripts/gates.sh prescaler src/prescaler.v   # override a parameter
+GATES=1 scripts/gates.sh prescaler src/prescaler.v                              # also draw the gates
 ```
 
-Reading Yosys's cell names: `$_SDFF_PN0_` is a flop with a synchronous reset (positive clock edge, active-low reset, resets to 0); `$_SDFFE_PN0P_` adds an active-high enable; `$_AND_`, `$_XOR_`, `$_MUX_` are single gates; `$_ANDNOT_` is `a & ~b`.
+`GATES=1` also writes `build/<module>_gates.svg`, the synthesized netlist drawn gate by gate. It's readable for small modules and turns into spaghetti for big ones. In it, the rounded boxes like `3:3 - 0:0` aren't gates, just bits picked out of a bus.
+
+Reading Yosys's cell names: `$_SDFF_PN0_` is a flop with a synchronous reset (positive clock edge, active-low reset, resets to 0); `$_SDFF_PP0_` is the same with an active-high reset; `$_SDFFE_PN0P_` adds an active-high enable; `$_AND_`, `$_XOR_`, `$_MUX_` are single gates; `$_ANDNOT_` is `a & ~b`, `$_ORNOT_` is `a | ~b`.
 
 ### Lint
 
