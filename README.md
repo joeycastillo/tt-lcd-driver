@@ -2,6 +2,20 @@
 
 # 4×12 segment LCD driver for Tiny Tapeout
 
+This is a 48 segment LCD driver designed to fit on a Tiny Tapeout tile. 4 COM lines, 12 SEG lines, operating at 1/4 duty and 1/2 bias. The driver is loaded with a 48-bit frame over write-only SPI. An external resistor network is required to allow idle COMs to float to VDD/2.
+
+Top module: `tt_um_joeycastillo_lcd`.
+
+Target: Tiny Tapeout SKY 26e.
+
+## AI Usage Statement
+
+This repo was set up based on a lesson plan generated using Claude Fable. The lesson plan is designed to teach me (Joey) Verilog through the lens of the Tiny Tapeout project that I've wanted to do for a couple of years now. I intend to write all the Verilog myself, with Claude as a tutor.
+
+Claude has also prepared tests in its plan; those live in the `tests/` folder, and are fully AI generated.
+
+The README up to this point has been human authored. The remainder of this file contains the lesson plan and instructions for setup, build and testing, and is fully AI generated.
+
 ## Lesson Plan
 
 | # | Block                        | File                 | Status |
