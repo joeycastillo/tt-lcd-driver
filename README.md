@@ -23,7 +23,7 @@ The README up to this point has been human authored. The remainder of this file 
 | 1 | Prescaler                    | `src/prescaler.v`    |  done  |
 | 2 | Phase sequencer              | `src/phase_seq.v`    |  done  |
 | 3 | Output stage                 | `src/lcd_out.v`      |  done  |
-| 4 | Synchronizer / edge detector | `src/sync_edge.v`    |        |
+| 4 | Synchronizer / edge detector | `src/sync_edge.v`    |  done  |
 | 5 | SPI receiver                 | `src/spi_rx.v`       |        |
 | 6 | Frame buffer                 | `src/frame_buffer.v` |        |
 | 7 | Top level project            | `src/project.v`      |        |
