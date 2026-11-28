@@ -26,7 +26,7 @@ The README up to this point has been human authored. The remainder of this file 
 | 4 | Synchronizer / edge detector | `src/sync_edge.v`    |  done  |
 | 5 | SPI receiver                 | `src/spi_rx.v`       |  done  |
 | 6 | Frame buffer                 | `src/frame_buffer.v` |  done  |
-| 7 | Top level project            | `src/project.v`      |        |
+| 7 | Top level project            | `src/project.v`      |  done  |
 
 ## One-time setup (macOS, Apple Silicon)
 

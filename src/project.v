@@ -5,7 +5,7 @@
 
 `default_nettype none
 
-module tt_um_example (
+module tt_um_joeycastillo_lcd (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -16,12 +16,60 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+  wire _unused = &{ena, uio_in, ui_in[7:3], 1'b0};
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+  wire tick;
+  prescaler #(.DIV(64)) u_prescaler (
+    .clk (clk),
+    .rst_n (rst_n),
+    .tick (tick)
+  );
+
+  wire [1:0] com;
+  wire pol;
+  phase_seq u_phase_seq (
+    .clk (clk),
+    .rst_n (rst_n),
+    .tick (tick),
+    .com (com),
+    .pol (pol)
+  );
+
+  wire [47:0] data;
+  wire load;
+  spi_rx u_spi_rx (
+    .clk (clk),
+    .rst_n (rst_n),
+    .sck (ui_in[0]),
+    .mosi (ui_in[1]),
+    .cs_n (ui_in[2]),
+    .data (data),
+    .load (load)
+  );
+
+  wire [11:0] row;
+  frame_buffer u_framebuffer (
+    .clk (clk),
+    .rst_n (rst_n),
+    .load (load),
+    .data (data),
+    .tick (tick),
+    .com (com),
+    .pol (pol),
+    .row (row)
+  );
+
+  wire [11:0] seg_out;
+  lcd_out u_lcd_out (
+    .com (com),
+    .pol (pol),
+    .row (row),
+    .com_out (uio_out[3:0]),
+    .com_oe (uio_oe[3:0]),
+    .seg (seg_out)
+  );
+
+assign uio_oe[7:4] = 4'b1111;
+assign {uio_out[7:4], uo_out[7:0]} = seg_out;
 
 endmodule
