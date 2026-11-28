@@ -20,7 +20,7 @@ The README up to this point has been human authored. The remainder of this file 
 
 | # | Block                        | File                 | Status |
 | - | ---------------------------- | -------------------- | ------ |
-| 1 | Prescaler                    | `src/prescaler.v`    |        |
+| 1 | Prescaler                    | `src/prescaler.v`    |  done  |
 | 2 | Phase sequencer              | `src/phase_seq.v`    |        |
 | 3 | Output stage                 | `src/lcd_out.v`      |        |
 | 4 | Synchronizer / edge detector | `src/sync_edge.v`    |        |
