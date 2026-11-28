@@ -6,9 +6,19 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = prescaler.v phase_seq.v lcd_out.v sync_edge.v spi_rx.v frame_buffer.v project.v
 
-ifneq ($(GATES),yes)
+ifeq ($(SYNTH),yes)
+
+# Post-synthesis simulation of Yosys's generic netlist (no PDK needed).
+# Make the netlist first:
+#   yosys -q -p "read_verilog $(SRC_DIR)/*.v; synth -top tt_um_joeycastillo_lcd -flatten; write_verilog -noattr synth_netlist.v"
+SIM_BUILD				= sim_build/synth
+VERILOG_SOURCES += $(PWD)/synth_netlist.v
+YOSYS_SHARE ?= $(shell yosys-config --datdir 2>/dev/null || echo $(dir $(shell which yosys))../share/yosys)
+VERILOG_SOURCES += $(YOSYS_SHARE)/simcells.v
+
+else ifneq ($(GATES),yes)
 
 # RTL simulation:
 SIM_BUILD				= sim_build/rtl

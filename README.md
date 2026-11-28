@@ -86,13 +86,21 @@ Waveforms land in `test/unit/sim_build/<module><tag>/<module>.fst`.
 
 ### System test (whole chip through the TT pins)
 
-This is the template's Makefile flow, the same one TT's CI runs.
+This is the template's Makefile flow, the same one TT's CI runs. `test/test.py` drives only the `tt_um_` pins and feeds them into the glass model.
 
 ```sh
-cd test && make -B && cd ..                      # RTL simulation
+cd test && make -B && cd ..                                         # RTL simulation, all tests
+cd test && COCOTB_TEST_FILTER=pins_after_reset make -B && cd ..     # one test by name
 ```
 
-The log ends with `TESTS=n PASS=n FAIL=0`. The waveform is `test/tb.fst`.
+The log ends with `TESTS=n PASS=n FAIL=0`. The waveform is `test/tb.fst`. The tests run at the real 32.768 kHz clock, so each takes a few seconds.
+
+| Test | Checks |
+| --- | --- |
+| `pins_after_reset` | SEG8–SEG11 always outputs; exactly one COM driven; 512 clocks per frame, 128 per COM; blank display with zero DC after reset |
+| `displays_what_you_send` | three random SPI frames decode correctly from the glass's RMS, with zero DC |
+| `no_dc_while_updating` | frames arriving at random moments during 8 display frames never put DC on any segment |
+| `ignores_broken_frames` | 47- and 49-bit frames leave the display alone |
 
 ### Waveforms
 
@@ -109,6 +117,7 @@ Synthesizes one module with Yosys, prints the cell count and writes an RTL diagr
 scripts/gates.sh <module> src/<file>.v [more files…]
 PRE="chparam -set DIV 5 prescaler" scripts/gates.sh prescaler src/prescaler.v   # override a parameter
 GATES=1 scripts/gates.sh prescaler src/prescaler.v                              # also draw the gates
+scripts/gates.sh tt_um_joeycastillo_lcd src/*.v                                 # the whole chip
 ```
 
 `GATES=1` also writes `build/<module>_gates.svg`, the synthesized netlist drawn gate by gate. It's readable for small modules and turns into spaghetti for big ones. In it, the rounded boxes like `3:3 - 0:0` aren't gates, just bits picked out of a bus.
@@ -118,7 +127,9 @@ Reading Yosys's cell names: `$_SDFF_PN0_` is a flop with a synchronous reset (po
 ### Lint
 
 ```sh
-verilator --lint-only -Wall src/<file>.v
+verilator --lint-only -Wall src/<file>.v                                                       # one module
+verilator --lint-only -Wall src/sync_edge.v src/spi_rx.v --top-module spi_rx                   # a module with children
+verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_joeycastillo_lcd src/*.v      # the whole design
 ```
 
 The only expected warning in the finished design is `DECLFILENAME` on `src/project.v`, because the template requires that file name.
