@@ -26,33 +26,33 @@ This project requires a raw LCD glass with four common pins and up to 12 segment
 All eight resistors must have the same value.
 
 ```
-                               VDD
-                                │
-                       ┌─────┬──┴──┬─────┐
-                      ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐
-                      │R│   │R│   │R│   │R│
-                      └┬┘   └┬┘   └┬┘   └┬┘
- ┌──────────────────┐  │     │     │     │  ┌────────────┐
- │      uio[0] COM0 ├──●─────┼─────┼─────┼──┤ COM0       │
- │      uio[1] COM1 ├──┼─────●─────┼─────┼──┤ COM1       │
- │      uio[2] COM2 ├──┼─────┼─────●─────┼──┤ COM2       │
- │      uio[3] COM3 ├──┼─────┼─────┼─────●──┤ COM3       │
- │                  │  │     │     │     │  │            │
- │                  │ ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐ │            │
- │  TT LCD driver   │ │R│   │R│   │R│   │R│ │  LCD glass │
- │                  │ └┬┘   └┬┘   └┬┘   └┬┘ │            │
- │                  │  └─────┴──┬──┴─────┘  │            │
- │                  │           │           │            │
- │                  │          GND          │            │
- │                  │                       │            │
- │  uo[7:0] SEG0–7  ╞═══════ 8 lines ═══════╡ SEG0–SEG7  │
- │ uio[7:4] SEG8–11 ╞═══════ 4 lines ═══════╡ SEG8–SEG11 │
- └──────────────────┘                       └────────────┘
+                               VDD
+                                │
+                       ┌─────┬──┴──┬─────┐
+                      ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐
+                      │R│   │R│   │R│   │R│
+                      └┬┘   └┬┘   └┬┘   └┬┘
+ ┌──────────────────┐  │     │     │     │  ┌────────────┐
+ │      uio[0] COM0 ├──●─────┼─────┼─────┼──┤ COM0       │
+ │      uio[1] COM1 ├──┼─────●─────┼─────┼──┤ COM1       │
+ │      uio[2] COM2 ├──┼─────┼─────●─────┼──┤ COM2       │
+ │      uio[3] COM3 ├──┼─────┼─────┼─────●──┤ COM3       │
+ │                  │  │     │     │     │  │            │
+ │                  │ ┌┴┐   ┌┴┐   ┌┴┐   ┌┴┐ │            │
+ │  TT LCD driver   │ │R│   │R│   │R│   │R│ │  LCD glass │
+ │                  │ └┬┘   └┬┘   └┬┘   └┬┘ │            │
+ │                  │  └─────┴──┬──┴─────┘  │            │
+ │                  │           │           │            │
+ │                  │          GND          │            │
+ │                  │                       │            │
+ │  uo[7:0] SEG0–7  ╞═══════ 8 lines ═══════╡ SEG0–SEG7  │
+ │ uio[7:4] SEG8–11 ╞═══════ 4 lines ═══════╡ SEG8–SEG11 │
+ └──────────────────┘                       └────────────┘
 
  ● = connected     ┼ = crossing, not connected
  ```
 
- ## How to test
+## How to test
 
 Wire the COM pins to the voltage dividers as shown below. Wire the COM and SEG pins to your LCD glass. Set the clock to 32768 Hz, pulse the Reset pin, drive CS_N low, and then write six bytes of `0xFF` to the LCD driver via its SPI pins. When you release CS_N, you should expect to see all segments energized. Then drive CS_N low, write six bytes of `0x00` and release it. All segments should go blank.
 
